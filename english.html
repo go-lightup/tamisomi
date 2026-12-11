@@ -1,0 +1,202 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>영어단어 계단</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 한 열: 로그인 → 홈(포인트+단계 8개) → 파닉스/단계 공부 → 퀴즈 */
+:root{--bg:#f3f6fb;--card:#fff;--fg:#17223b;--sub:#5b6785;--line:#d5ddec;--accent:#2f55d4;--on:#fff;--good:#12784a;--bad:#c0362c;--hl:#ffe36e;--hlfg:#3b2f00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111729;--card:#1b2338;--fg:#eef1fa;--sub:#a5aec8;--line:#323d5c;--accent:#8ea7ff;--on:#111729;--good:#5bd69b;--bad:#ff8d82;--hl:#6b5a0a;--hlfg:#fff3b8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111729;--card:#1b2338;--fg:#eef1fa;--sub:#a5aec8;--line:#323d5c;--accent:#8ea7ff;--on:#111729;--good:#5bd69b;--bad:#ff8d82;--hl:#6b5a0a;--hlfg:#fff3b8;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2{margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+.points{font-size:1.2rem;font-weight:800;background:var(--hl);color:var(--hlfg);padding:14px 16px;border-radius:12px;font-variant-numeric:tabular-nums}
+.points small{display:block;font-size:.85rem;font-weight:500}
+.step{display:flex;justify-content:space-between;gap:8px;text-align:left;font-weight:700}
+.step span{font-weight:400;color:var(--sub);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid.wide{grid-template-columns:1fr}
+.word{display:block;text-align:left;border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.word b{display:block;font-size:1.1rem}
+.word span{color:var(--sub)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.chip{padding:10px 0;text-align:center;font-weight:700}
+.chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.q{font-size:2rem;font-weight:800;text-align:center;padding:16px 0;overflow-wrap:anywhere}
+.q.sm{font-size:1.3rem}
+.col{display:flex;flex-direction:column;gap:8px}
+.ok{border-color:var(--good);color:var(--good);font-weight:700}
+.no{border-color:var(--bad);color:var(--bad)}
+.sub{color:var(--sub);margin:0}
+.msg{margin:0;min-height:1.5em;font-weight:700}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.lyric{padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:1.15rem;font-weight:600}
+.lyric.on{background:var(--hl);color:var(--hlfg);border-color:var(--hl)}
+</style>
+<main id="app"></main>
+<script>
+const P=s=>s.split(";").map(x=>x.split("|"));
+const ABC=[["A","apple","사과"],["B","banana","바나나"],["C","cat","고양이"],["D","dog","개"],["E","egg","달걀"],["F","fish","물고기"],["G","grape","포도"],["H","hat","모자"],["I","ice","얼음"],["J","juice","주스"],["K","key","열쇠"],["L","lion","사자"],["M","milk","우유"],["N","nose","코"],["O","orange","오렌지"],["P","pig","돼지"],["Q","queen","여왕"],["R","rabbit","토끼"],["S","sun","태양"],["T","tiger","호랑이"],["U","umbrella","우산"],["V","violin","바이올린"],["W","water","물"],["X","xylophone","실로폰"],["Y","yellow","노란색"],["Z","zebra","얼룩말"]];
+const LV=[
+{id:"ph",n:"파닉스",d:"ABC 알파벳, 알파벳송"},
+{id:"w1",n:"단어",d:"쉬운 단어",items:P("book|책;school|학교;friend|친구;family|가족;house|집;tree|나무;flower|꽃;happy|행복한;big|큰;small|작은;run|달리다;eat|먹다;sleep|자다;chair|의자;desk|책상;bird|새;sky|하늘;red|빨간색;mother|어머니;water|물")},
+{id:"s1",n:"문장1",d:"짧은 문장",wide:1,items:P("I like apples.|나는 사과를 좋아해요.;This is my book.|이것은 내 책이에요.;She has a cat.|그녀는 고양이가 있어요.;He is my friend.|그는 내 친구예요.;We go to school.|우리는 학교에 가요.;The sky is blue.|하늘은 파래요.;I can run fast.|나는 빨리 달릴 수 있어요.;Where is my bag?|내 가방은 어디에 있어요?;My mother is kind.|우리 엄마는 친절해요.;Let's play together.|같이 놀자.")},
+{id:"s2",n:"문장2",d:"조금 긴 문장",wide:1,items:P("I wake up at seven every morning.|나는 매일 아침 7시에 일어나요.;My brother and I walk to school together.|형과 나는 함께 학교에 걸어가요.;It is raining, so I need an umbrella.|비가 오니까 우산이 필요해요.;What do you want to eat for lunch?|점심으로 뭐 먹고 싶어요?;She is reading a book in the library.|그녀는 도서관에서 책을 읽고 있어요.;I have never been to Jeju Island.|나는 제주도에 가 본 적이 없어요.;If it is sunny tomorrow, we will go to the park.|내일 날씨가 맑으면 우리는 공원에 갈 거예요.;Please help me carry this heavy box.|이 무거운 상자를 옮기는 것을 도와주세요.")},
+{id:"hon",n:"우등 준비반",d:"어려운 단어",items:P("achieve|성취하다;environment|환경;opportunity|기회;responsibility|책임;enormous|거대한;hesitate|망설이다;influence|영향;sufficient|충분한;negotiate|협상하다;evidence|증거;generous|너그러운;preserve|보존하다;abandon|버리다;efficient|효율적인")},
+{id:"high",n:"고등반",d:"가장 어려운 단어",items:P("ubiquitous|어디에나 있는;ephemeral|덧없는;meticulous|꼼꼼한;ambiguous|모호한;resilient|회복력 있는;pragmatic|실용적인;eloquent|유창한;scrutinize|면밀히 조사하다;exacerbate|악화시키다;magnanimous|도량이 넓은;obfuscate|일부러 흐리게 하다;quintessential|전형적인;perfunctory|형식적인;sycophant|아첨꾼")},
+{id:"m1",n:"모의고사1",d:"모의고사 문장",wide:1,items:P("Experience is the best teacher of all.|경험은 무엇보다 가장 훌륭한 스승이다.;Many students fail to manage their time effectively.|많은 학생들이 시간을 효과적으로 관리하지 못한다.;Technology has changed the way we communicate.|기술은 우리가 소통하는 방식을 바꾸었다.;Regular exercise contributes to both physical and mental health.|규칙적인 운동은 신체 건강과 정신 건강 모두에 기여한다.;The author emphasizes the importance of curiosity.|저자는 호기심의 중요성을 강조한다.;We should not judge people by their appearance.|우리는 사람을 외모로 판단해서는 안 된다.")},
+{id:"su",n:"수능시험2",d:"수능 문장",wide:1,items:P("Despite the heavy rain, the festival attracted thousands of visitors.|폭우에도 불구하고 그 축제는 수천 명의 방문객을 끌어들였다.;Scientists have yet to determine what caused the sudden decline in the bee population.|과학자들은 벌 개체 수의 갑작스러운 감소 원인을 아직 밝혀내지 못했다.;Not until she opened the letter did she realize the truth.|편지를 열고 나서야 그녀는 진실을 깨달았다.;The more we depend on machines, the less we trust our own judgment.|기계에 의존할수록 우리는 자신의 판단을 덜 믿게 된다.;What matters is not how much you know but how you apply it.|중요한 것은 얼마나 많이 아느냐가 아니라 그것을 어떻게 적용하느냐이다.;Cultural diversity enriches society by offering a range of perspectives.|문화적 다양성은 다양한 관점을 제공함으로써 사회를 풍요롭게 한다.")}
+];
+const SONG=["A B C D E F G","H I J K L M N O P","Q R S","T U V","W X","Y and Z","Now I know my ABCs","Next time won't you sing with me?"];
+const USERS={tami3783:"탐이",somi3783:"솜이",happy3783:"해피",mogop3783:"무겁이"};
+const ADMINS=["4507"],CAP=200,GAIN=20,KEY="wordapp2";
+const app=document.getElementById("app");
+let me=null,sel=new Set(),tok=0,ac,cloud=null;
+try{window.claude&&claude.use("db").then(d=>{cloud=d}).catch(()=>{})}catch(e){}
+let dl=null;
+try{window.claude&&claude.use("downloads").then(d=>{dl=d}).catch(()=>{})}catch(e){}
+const norm=s=>s.replace(/\s+/g,"").toLowerCase();
+const today=()=>new Date().toLocaleDateString("sv-SE");
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,text,cls,on){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(on)e.onclick=on;return e}
+function show(...n){app.replaceChildren(...n);scrollTo(0,0)}
+/* 저장: 사용자별 포인트, 오늘 받은 점수, 완료한 단계, 고른 알파벳 */
+function db(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function rec(){const r=db()[me]||{pts:0,date:"",earned:0,done:{},letters:[],ph2:false};if(r.date!==today()){r.date=today();r.earned=0}return r}
+const did=()=>"u"+["탐이","솔이","해피","무겁이","선생님"].indexOf(me);
+function put(r){r.upd=Date.now();const d=db();d[me]=r;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}if(cloud){try{cloud.doc("progress/"+did()).set(r).catch(()=>{})}catch(e){}}}
+/* 로그인할 때 서버에 저장된 점수와 단계를 불러옴 (더 최근 것을 사용) */
+async function pull(){if(!cloud)return;try{const ref=cloud.doc("progress/"+did()),s=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(j,3000))]),l=db()[me];
+ if(s.exists){const r=s.data();if(!l||(r.upd||0)>(l.upd||0)){const d=db();d[me]={...r};try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}else if((l.upd||0)>(r.upd||0))ref.set(l).catch(()=>{})}
+ else if(l)ref.set(l).catch(()=>{})}catch(e){}}
+function award(){const r=rec(),g=Math.min(GAIN,Math.max(0,CAP-r.earned));r.pts+=g;r.earned+=g;put(r);return g}
+function badge(){const r=rec(),d=el("div","내 포인트 "+r.pts+"점","points");d.append(el("small","오늘 받은 점수 "+r.earned+" / "+CAP));return d}
+/* 소리 */
+function say(t,lang,rate){return new Promise(res=>{if(!window.speechSynthesis){res();return}
+ const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate||.9;
+ const v=speechSynthesis.getVoices().find(x=>x.lang.replace("_","-").toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;
+ let d=false;const f=()=>{if(!d){d=true;res()}};u.onend=f;u.onerror=f;setTimeout(f,9000);speechSynthesis.speak(u)})}
+async function speakSeq(parts){const my=++tok;try{speechSynthesis.cancel()}catch(e){}for(const[t,l,r]of parts){if(my!==tok)return;await say(t,l,r)}}
+function stop(){tok++;try{speechSynthesis.cancel()}catch(e){}}
+function ding(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();[880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.start(t);o.stop(t+.5)})}catch(e){}}
+const back=()=>el("button","← 홈으로","",home);
+/* 로그인 */
+function login(){stop();me=null;
+ const f=el("form","","col"),inp=el("input"),msg=el("p","","msg bad");
+ inp.type="password";inp.id="pw";inp.autocomplete="off";inp.placeholder="비밀번호";inp.setAttribute("aria-label","비밀번호");
+ f.append(inp,el("button","로그인","primary"),msg);
+ f.onsubmit=e=>{e.preventDefault();const u=USERS[norm(inp.value)];if(u){me=u;pull().then(()=>{sel=new Set(rec().letters);home()})}else msg.textContent="비밀번호가 맞지 않아요. 다시 입력해 주세요."};
+ show(el("h1","영어단어 계단"),el("p","비밀번호를 입력하면 내 점수와 학습 단계가 이어져요.","sub"),f,el("button","선생님이에요!","",teacherLogin));}
+function teacherLogin(){stop();
+ const f=el("form","","col"),inp=el("input"),msg=el("p","","msg bad");
+ inp.type="password";inp.id="teacher-pw";inp.autocomplete="off";inp.placeholder="선생님 비밀번호";inp.setAttribute("aria-label","선생님 비밀번호");
+ f.append(inp,el("button","확인","primary"),msg);
+ f.onsubmit=e=>{e.preventDefault();if(norm(inp.value)==="9490"){me="선생님";pull().then(()=>{sel=new Set(rec().letters);home()})}else msg.textContent="비밀번호가 틀렸어요."};
+ show(el("button","← 처음으로","",login),el("h2","선생님 확인"),f);}
+/* 홈 */
+function home(){stop();const r=rec(),list=el("div","","col");
+ LV.forEach(l=>{const b=el("button",l.n,"step",()=>l.id==="ph"?phonics():level(l));b.append(el("span",(r.done[l.id]?"완료 · ":"")+l.d));list.append(b)});
+ show(el("h1","안녕, "+me+"!"),badge(),list,el("button","레벨테스트 (40문제)","step",levelTest),el("button","관리자 모드","",adminLogin),el("button","로그아웃","",login));}
+/* 파닉스 1단계: 알파벳 고르기 */
+function phonics(){stop();const r=rec(),chips=el("div","","chips"),cards=el("div","","grid"),msg=el("p","","msg bad");
+ const draw=()=>{cards.replaceChildren();ABC.forEach(([L,w,k])=>{if(!sel.has(L))return;const c=el("button","","word",()=>speakSeq([[L,"en-US"],[w,"en-US"],[k,"ko-KR"]]));c.append(el("b",L+" "+L.toLowerCase()+" · "+w),el("span",k));cards.append(c)});
+  [...chips.children].forEach(b=>b.classList.toggle("on",sel.has(b.dataset.l)));
+  const x=rec();x.letters=[...sel];put(x)};
+ ABC.forEach(([L])=>{const b=el("button",L+" "+L.toLowerCase(),"chip",()=>{sel.has(L)?sel.delete(L):sel.add(L);msg.textContent="";draw();if(sel.has(L))speakSeq([[L,"en-US"]])});b.dataset.l=L;chips.append(b)});
+ const go=el("button","학습완료","primary",()=>{if(!sel.size){msg.textContent="공부할 알파벳을 하나 이상 골라 주세요.";return}phQuiz()});
+ const tools=el("div","","row");
+ tools.append(el("button","전체 선택","",()=>{ABC.forEach(x=>sel.add(x[0]));draw()}),el("button","모두 지우기","",()=>{sel.clear();draw()}));
+ if(r.ph2)tools.append(el("button","2단계 알파벳송으로","",song));
+ show(back(),el("h2","파닉스 1단계"),el("p","공부할 알파벳을 눌러 고르세요. 아래 카드를 누르면 소리가 나와요.","sub"),chips,tools,cards,msg,go);draw();}
+function phQuiz(){stop();
+ const set=mix(ABC.filter(x=>sel.has(x[0]))).slice(0,5);
+ const qs=set.map(([l,w])=>({big:l+" "+l.toLowerCase(),prompt:l+"로 시작하는 단어를 골라요.",hear:[[l,"en-US"]],say:"Correct! "+w,ans:w,opts:mix([w,...mix(ABC.filter(x=>x[0]!==l)).slice(0,3).map(x=>x[1])])}));
+ runQuiz(qs,"파닉스",()=>{const r=rec();r.ph2=true;put(r);ding();
+  show(el("h2","퀴즈 통과!"),el("p","딩! 정답입니다! 이제 알파벳송을 배워요.","msg good"),el("button","계속 학습","primary",song))});}
+/* 파닉스 2단계: 알파벳송 */
+function song(){stop();
+ const lines=SONG.map(t=>el("div",t,"lyric")),wrap=el("div","","col");wrap.append(...lines);
+ const clear=()=>lines.forEach(e=>e.classList.remove("on"));
+ const play=el("button","노래 듣기","primary",async()=>{const my=++tok;try{speechSynthesis.cancel()}catch(e){}
+  for(let i=0;i<SONG.length;i++){if(my!==tok)return;lines.forEach((e,j)=>e.classList.toggle("on",j===i));await say(SONG[i],"en-US",.7)}
+  if(my===tok)clear()});
+ const row=el("div","","row");row.append(play,el("button","멈춤","",()=>{stop();clear()}));
+ show(back(),el("h2","파닉스 2단계 · 알파벳송"),el("p","노래를 듣고 불 켜진 줄을 따라 불러 보세요.","sub"),wrap,row,el("button","학습완료","primary",()=>finish("ph","파닉스")));}
+/* 일반 단계 */
+function level(l){stop();
+ const g=el("div","","grid"+(l.wide?" wide":""));
+ l.items.forEach(([a,k])=>{const c=el("button","","word",()=>speakSeq([[a,"en-US"],[k,"ko-KR"]]));c.append(el("b",a),el("span",k));g.append(c)});
+ show(back(),el("h2",l.n),el("p","카드를 누르면 영어와 뜻이 소리로 나와요.","sub"),g,el("button","학습완료","primary",()=>genQuiz(l)));}
+function genQuiz(l){stop();
+ const qs=mix(l.items).slice(0,5).map(([a,k])=>({big:a,prompt:"뜻을 골라요.",hear:[[a,"en-US"]],say:a.length<20?"Correct! "+a:"Correct!",ans:k,opts:mix([k,...mix(l.items.map(x=>x[1]).filter(x=>x!==k)).slice(0,3)])}));
+ runQuiz(qs,l.n,()=>finish(l.id,l.n));}
+/* 퀴즈 공통: 틀리면 다시 고르고, 맞으면 딩! 정답입니다! */
+function runQuiz(qs,title,done){let n=0;
+ const next=()=>{if(n>=qs.length){done();return}
+  const q=qs[n],box=el("div","","col"),msg=el("p","","msg");let ok=false;
+  const nx=el("button",n+1<qs.length?"다음 문제":"퀴즈 끝내기","primary",()=>{n++;next()});nx.hidden=true;
+  q.opts.forEach(o=>{const b=el("button",o,"",()=>{if(ok)return;
+   if(o===q.ans){ok=true;b.className="ok";ding();msg.textContent="딩! 정답입니다!";msg.className="msg good";speakSeq([[q.say,"en-US"]]);nx.hidden=false}
+   else{b.className="no";b.disabled=true;msg.textContent="아니에요. 다시 골라 보세요.";msg.className="msg bad";speakSeq([["Try again","en-US"]])}});box.append(b)});
+  show(back(),el("p",title+" 퀴즈 "+(n+1)+" / "+qs.length,"sub"),el("div",q.big,"q"+(q.big.length>18?" sm":"")),el("button","소리 듣기","",()=>speakSeq(q.hear)),el("p",q.prompt,"sub"),box,msg,nx);
+  speakSeq(q.hear)};
+ next();}
+function finish(id,name){stop();const g=award(),r=rec();r.done[id]=today();put(r);ding();
+ show(el("h2",name+" 학습완료!"),el("p",g>0?"+"+g+"점을 받았어요!":"오늘은 "+CAP+"점을 모두 받았어요. 내일 또 받을 수 있어요.","msg good"),badge(),el("button","홈으로","primary",home));}
+/* 레벨테스트: 40문제를 쎭 푸는 방식, 뒤로 갈수록 어려움, 포인트 없음 */
+function levelTest(){stop();
+ show(back(),el("h2","레벨테스트"),el("p","40문제를 쎭 풀어요. 뒤로 갈수록 어려워져요. 포인트는 없어요.","sub"),
+  el("button","1단계","step",()=>runTest(1)).appendChild(el("span","파닉스, 단어, 문장")).parentNode,
+  el("button","2단계","step",()=>runTest(2)).appendChild(el("span","문장, 어려운 단어, 수능")).parentNode)}
+function buildTest(stage){
+ const lv=id=>LV.find(l=>l.id===id);
+ const abc=n=>mix(ABC).slice(0,n).map(([l,w])=>({big:l+" "+l.toLowerCase(),prompt:l+"로 시작하는 단어를 골라요.",hear:[[l,"en-US"]],ans:w,opts:mix([w,...mix(ABC.filter(x=>x[0]!==l)).slice(0,3).map(x=>x[1])])}));
+ const mk=(id,n)=>{const it=lv(id).items;return mix(it).slice(0,n).map(([a,k])=>({big:a,prompt:"뜻을 골라요.",hear:[[a,"en-US"]],ans:k,opts:mix([k,...mix(it.map(x=>x[1]).filter(x=>x!==k)).slice(0,3)])}))};
+ return stage===1?[...abc(12),...mk("w1",10),...mk("s1",10),...mk("s2",8)]:[...mk("s2",8),...mk("hon",10),...mk("high",10),...mk("m1",6),...mk("su",6)];}
+function runTest(stage){stop();const qs=buildTest(stage);let i=0,right=0;const res=[];
+ const next=()=>{
+  if(i>=qs.length){stop();testResult(stage,res,right);return}
+  const q=qs[i],box=el("div","","col");let ans=false;
+  q.opts.forEach(o=>box.append(el("button",o,"",()=>{if(ans)return;ans=true;if(o===q.ans)right++;res.push({q:q.big,ans:q.ans,pick:o,ok:o===q.ans});i++;next()})));
+  show(back(),el("p","레벨테스트 "+stage+"단계 · "+(i+1)+" / "+qs.length,"sub"),el("div",q.big,"q"+(q.big.length>18?" sm":"")),el("button","소리 듣기","",()=>speakSeq(q.hear)),el("p",q.prompt,"sub"),box);
+  speakSeq(q.hear)};
+ next();}
+/* 레벨테스트 결과: 맞힌 개수, 맞히고 틀린 단어, 반 배치, 저장(인쇄용 파일) */
+const CLASSES=[[36,"고등반"],[30,"B반"],[10,"A반"]];
+const classOf=n=>{for(const[t,c]of CLASSES)if(n>=t)return c;return"기초 학습 필요"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function reportHtml(stage,res,right,cls){
+ const rows=res.map((r,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(r.q)+"</td><td>"+esc(r.ans)+"</td><td>"+esc(r.pick)+"</td><td class="+(r.ok?"o":"x")+">"+(r.ok?"맞음":"틀림")+"</td></tr>").join("");
+ return "<!doctype html><html lang=ko><meta charset=utf-8><title>레벨테스트 결과</title><style>body{font:15px/1.6 system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:1.5rem;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #888;padding:6px 8px;text-align:left;overflow-wrap:anywhere}th{background:#eee}.o{color:#0a6b3d;font-weight:700}.x{color:#b00020;font-weight:700}.big{font-size:1.2rem;font-weight:700}</style><body><h1>레벨테스트 결과</h1><p>이름: "+esc(me)+" &nbsp; 날짜: "+today()+" &nbsp; 테스트: "+stage+"단계</p><p class=big>"+res.length+"문제 중 "+right+"문제 맞힘 &middot; 배정 반: "+esc(cls)+"</p><table><tr><th>번호</th><th>문제</th><th>정답</th><th>내 답</th><th>결과</th></tr>"+rows+"</table></body></html>";}
+function testResult(stage,res,right){
+ const cls=classOf(right),good=res.filter(r=>r.ok),bad=res.filter(r=>!r.ok),msg=el("p","","msg");
+ const sec=(t,list,fn)=>{const d=el("div","","grid");list.forEach(r=>{const c=el("div","","word");c.append(el("b",r.q),el("span",fn(r)));d.append(c)});return d};
+ const save=el("button","결과 저장하기 (인쇄용)","primary",async()=>{
+  if(!dl){msg.className="msg bad";msg.textContent="이 화면에서는 저장할 수 없어요. 화면을 캡처해서 인쇄해 주세요.";return}
+  try{await dl.save({filename:"레벨테스트 결과 "+me+" "+today()+".html",data:reportHtml(stage,res,right,cls)});msg.className="msg good";msg.textContent="저장했어요. 파일을 열어 인쇄하세요."}
+  catch(e){msg.className="msg bad";msg.textContent="저장하지 못했어요."}});
+ show(el("h2","레벨테스트 결과"),el("div",res.length+"문제 중 "+right+"문제","q"),el("p","배정 반: "+cls,"msg good"),el("p","포인트는 없어요. ("+stage+"단계)","sub"),
+  el("h2","틀린 단어 ("+bad.length+")"),sec("",bad,r=>"정답: "+r.ans+" · 내 답: "+r.pick),
+  el("h2","맞힌 단어 ("+good.length+")"),sec("",good,r=>r.ans),
+  save,msg,el("button","다시 하기","",()=>runTest(stage)),el("button","홈으로","",home));}
+/* 관리자 */
+function adminLogin(){stop();
+ const f=el("form","","col"),inp=el("input"),msg=el("p","","msg bad");
+ inp.type="password";inp.id="admin-pw";inp.autocomplete="off";inp.placeholder="관리자 비밀번호";inp.setAttribute("aria-label","관리자 비밀번호");
+ f.append(inp,el("button","확인","primary"),msg);
+ f.onsubmit=e=>{e.preventDefault();if(ADMINS.includes(norm(inp.value)))answers();else msg.textContent="비밀번호가 틀렸어요."};
+ show(back(),el("h2","관리자 모드"),f);}
+function answers(){
+ const ph=el("div","","grid");ABC.forEach(([L,w,k])=>{const c=el("div","","word");c.append(el("b",L+" "+L.toLowerCase()+" · "+w),el("span",k));ph.append(c)});
+ const out=[me?back():el("button","← 처음으로","",login),el("h2","모든 정답"),el("h2","파닉스"),ph];
+ LV.filter(l=>l.items).forEach(l=>{const g=el("div","","grid"+(l.wide?" wide":""));l.items.forEach(([a,k])=>{const c=el("div","","word");c.append(el("b",a),el("span",k));g.append(c)});out.push(el("h2",l.n),g)});
+ show(...out);}
+login();
+</script>
+
+</body></html>
