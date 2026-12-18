@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPEN HOME</title><style>*{box-sizing:border-box}body{margin:0;background:#101724;color:#edf5ff;font:16px system-ui}main{max-width:900px;margin:auto;padding:32px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}button{background:#91e6d0;color:#102921;border:0;border-radius:12px;padding:14px 20px;font-weight:bold;cursor:pointer}button:disabled{opacity:.4}section{background:#1d293a;border:1px solid #34465b;border-radius:22px;padding:25px;margin-top:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tile{background:#111c2b;padding:20px;border-radius:15px}small{color:#a9bdd0}h1{letter-spacing:5px}#intro{position:fixed;inset:0;background:#101724;display:grid;place-content:center;text-align:center;z-index:5;animation:hide 0.6s 2s forwards}#intro b{font-size:80px;color:#91e6d0;animation:pop 1s} @keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes hide{to{opacity:0;visibility:hidden}}dialog{background:#1d293a;color:white;border:1px solid #53677b;border-radius:20px;padding:28px;max-width:90vw}dialog::backdrop{background:#0009}progress{width:100%;accent-color:#91e6d0}#warning{position:fixed;top:18px;right:18px;z-index:8;background:#8e2635;color:white;padding:20px;border-radius:16px;max-width:340px;box-shadow:0 8px 30px #0008}#history li{padding:10px;border-bottom:1px solid #34465b}#arm[aria-pressed=true]{background:#ffb5b5}label{display:flex;align-items:center;justify-content:space-between;background:#213447;padding:18px;border-radius:16px;flex-wrap:wrap;gap:10px}select{background:#101724;color:#91e6d0;padding:12px;font:inherit;border:1px solid #91e6d0;border-radius:10px;max-width:100%}header{flex-wrap:wrap;margin-bottom:20px}@media(max-width:550px){main{padding:16px}h1{font-size:23px}}header{flex-wrap:wrap}header h1{margin-right:auto}#gear,#tabs button,#no{background:#31445d;color:white}#prefs{width:510px;box-sizing:border-box;line-height:1.6}#tabs{display:flex;gap:6px;flex-wrap:wrap}#tabs button{padding:10px;font-size:14px}#tabs button.active{background:#91e6d0;color:#102921}#panel{margin-top:22px;padding:16px;background:#111c2b;border-radius:14px}#panel h3{margin:0}#panel p{word-break:keep-all}#intro{pointer-events:none}@media(max-width:600px){main{padding:14px}header h1{font-size:21px;letter-spacing:2px}#upgrade{order:3}#prefs{padding:15px}}#known button,#disconnect{background:#31445d;color:white;margin:5px}#guide{color:#a6ebda;line-height:1.6}#known{margin-top:12px}button:disabled{cursor:default}</style><div id="intro"><b>⌂</b><h1>OPEN HOME</h1><small>YOUR HOME. CONNECTED.</small></div><main><header><h1>⌂ OPEN HOME</h1><button id="upgrade" disabled>스마트홈 업그레이드하기</button><button id="gear">⚙ 설정</button></header><dialog id="prefs"><button id="closeMenu" style="float:right">닫기</button><h2>기기 설정</h2><div id="tabs"><button data-i="0">포트</button><button data-i="1">설정</button><button data-i="2">동기화</button><button data-i="3">메가로브</button><button data-i="4">연결 블루투스</button></div><article id="panel"></article></dialog><label>모델 설정 <select id="model"><option>1.1 · 미디엄</option><option>1.2 · 미디엄반</option><option>2.1 · 미디엄 3번째</option><option>2.2 · 제일 높음 (고급 단계)</option></select></label><section><small>MY SMART HOME</small><h2>간단 스마트 1세대</h2><p id="status">연결되지 않음</p><p id="guide" role="status">Arduino IDE를 닫고 업로드에 성공한 포트를 골라 주세요.</p><button id="add">USB 포트 선택</button><button id="disconnect" disabled>연결 해제</button><div id="known"></div></section><section class="grid"><div class="tile"><small>배터리</small><h2 id="bat">— V</h2></div><div class="tile"><small>거리</small><h2 id="dist">— cm</h2></div></section><section><h3>스마트홈 기능</h3><p id="mode">기본 모드</p><p id="next">기본 시작 음악</p></section><section><h3>경보 모드 설정</h3><button id="arm" aria-pressed="false" disabled>OFF</button> <button id="notify">컴퓨터 알림 허용</button><p id="guard">감시 중지</p><h3>감지 기록</h3><button id="clear">기록 지우기</button><ul id="history"></ul></section><aside id="warning" hidden><strong>⚠ OPEN HOME 경보</strong><p id="warningText"></p><button id="dismiss">확인</button></aside><small>Chrome 또는 Edge · USB 연결 · Arduino IDE 시리얼 모니터는 닫아 주세요.</small></main><dialog id="dlg"><h2 id="heading"></h2><p id="msg"></p><progress id="bar" max="5" value="0" hidden></progress><p><button id="yes">네</button> <button id="no">아니오</button></p></dialog><script>
+const $=id=>document.getElementById(id);let port,reader,writer,ready=false,ack=false,upAck=false;let generation=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));function dialog(h,m,fn){$('heading').textContent=h;$('msg').textContent=m;$('bar').hidden=true;$('yes').hidden=false;$('no').hidden=false;$('yes').textContent='네';$('no').textContent='아니오';$('yes').onclick=fn;$('no').onclick=()=>$('dlg').close();if(!$('dlg').open)$('dlg').showModal()}
+function connected(v){ready=v;$('arm').disabled=!v;if(!v){armed=false;inside=false;updateGuard();}for(const id of ['upgrade','disconnect'])$(id).disabled=!v;$('add').disabled=v;$('status').textContent=v?'동기화 완료 · USB 연결됨':'연결되지 않음'}async function send(s){if(!writer)throw Error('USB 연결 없음');await writer.write(new TextEncoder().encode(s+'\n'))}async function closePort(){generation++;connected(false);try{await reader?.cancel()}catch{}try{writer?.releaseLock()}catch{}try{await port?.close()}catch{}reader=writer=port=null}async function readLoop(g){let buf='',dec=new TextDecoder();try{while(g===generation){const {value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let lines=buf.split('\n');buf=lines.pop();for(let line of lines){line=line.trim();if(line==='OPEN HOME READY')heard=true;if(line==='SYNC_OK')ack=true;if(line==='UPGRADE_OK')upAck=true;if(line.startsWith('BATTERY:'))$('bat').textContent=line.slice(8).trim();if(/^\d+(\.\d+)? cm$/.test(line)){$('dist').textContent=line;checkDistance(parseFloat(line));}if(line==='NO SIGNAL'){$('dist').textContent='신호 없음';if(armed){$('guard').textContent='감시 중 · 거리 신호 없음';if(!missingSince)missingSince=Date.now();if(Date.now()-missingSince>500)inside=false;}} if(line==='MODE:UPGRADED'){$('mode').textContent='업그레이드 모드';$('next').textContent='시·레·솔 시작 음악'}}}}catch{}finally{try{reader?.releaseLock()}catch{}if(g===generation){connected(false);$('guide').textContent='USB 연결이 끊겼어요. 다시 선택하세요.';if(!busy)release()}}}
+
+let busy=false,heard=false;
+const guide=$('guide');
+async function listPorts(){
+ const k=$('known');k.replaceChildren();
+ if(!navigator.serial){guide.textContent='파일을 다운로드한 뒤 PC 크롬이나 엣지에서 직접 열어 주세요.';return}
+ try{
+ const ports=await navigator.serial.getPorts();
+ if(ready||busy||!ports.length)return;
+ k.textContent='이전에 허용한 포트 · ';
+ ports.forEach((p,i)=>{
+ const info=p.getInfo(),b=document.createElement('button');
+ b.textContent='다시 연결 '+(i+1)+(info.usbVendorId?' · USB '+info.usbVendorId.toString(16)+'/'+info.usbProductId.toString(16):'');
+ b.onclick=()=>sync(p);k.append(b)
+ })
+ }catch{guide.textContent='포트 권한을 확인할 수 없어요. PC 크롬에서 파일을 직접 열어 주세요.'}
+}
+async function release(){busy=true;await closePort();busy=false;$('add').disabled=false;listPorts()}
+async function sync(saved){
+ if(busy||ready)return;
+ if(!navigator.serial){listPorts();return}
+ busy=true;ack=heard=false;$('known').replaceChildren();$('add').disabled=true;$('gear').disabled=true;
+ let stage=0,err='';
+ try{
+ guide.textContent='포트 이름이 적힌 줄을 클릭한 뒤 연결을 눌러 주세요.';
+ port=saved||await navigator.serial.requestPort();
+ stage=1;guide.textContent='선택한 포트를 여는 중…';
+ await port.open({baudRate:9600});reader=port.readable.getReader();writer=port.writable.getWriter();
+ const g=++generation;stage=2;readLoop(g);
+ for(let i=0;i<5;i++){guide.textContent='포트 열림 · 동기화 중 '+(i+1)+' / 5초';if(!ack)await send('SYNC');await sleep(1000)}
+ if(!ack||g!==generation||!port.readable)throw Error();
+ connected(true);guide.textContent=heard?'테스트 코드 연결 성공 · 거리 측정은 지원하지 않아요.':'아두이노가 SYNC_OK로 응답했어요.';
+ }catch(e){
+ err=stage===0?(e.name==='NotFoundError'?'포트가 선택되지 않았어요. 목록이 비면 USB를 다시 꽂고 장치 관리자에서 새로 나타나는 포트를 확인하세요.':'포트 선택이 차단됐어요. 다운로드한 파일을 PC 크롬에서 직접 열어 주세요.'):stage===1?'포트를 열 수 없어요. Arduino IDE와 다른 OPEN HOME 탭을 닫아 주세요.':heard?'보드 신호는 받았지만 동기화 응답이 없어요.':'포트는 열렸지만 응답이 없어요. 업로드에 성공했던 COM 번호를 다시 선택하세요.';
+ await closePort();guide.textContent=err;
+ }finally{busy=false;$('gear').disabled=false;$('add').disabled=ready;if(!ready)listPorts()}
+}
+$('add').onclick=()=>sync();$('disconnect').onclick=async()=>{await release();guide.textContent='연결을 해제했어요.'};
+listPorts();navigator.serial?.addEventListener('connect',listPorts);navigator.serial?.addEventListener('disconnect',listPorts);
+$('upgrade').onclick=()=>dialog('더 향상된 기능으로 업그레이드할까요?','시·레·솔 시작 음악이 활성화됩니다.',async()=>{try{upAck=false;await send('UPGRADE');await sleep(700);if(!upAck)throw Error('기기 응답 없음');$('mode').textContent='업그레이드 모드';$('next').textContent='시·레·솔 시작 음악';$('dlg').close()}catch(e){$('msg').textContent='기기 응답을 확인할 수 없어요.'}});
+
+let armed=false,inside=false,missingSince=0,records=[];try{records=JSON.parse(localStorage.getItem('open-home-alerts')||'[]');if(!Array.isArray(records))records=[]}catch{}function updateGuard(){$('arm').textContent=armed?'ON':'OFF';$('arm').setAttribute('aria-pressed',String(armed));$('guard').textContent=armed?'감시 중 · 3m 이하 감지':'감시 중지'}function renderHistory(){$('history').replaceChildren();for(const r of records){const li=document.createElement('li');li.textContent=r.time+' · 물체 감지 '+r.cm+' cm';$('history').append(li)}if(!records.length)$('history').textContent='기록 없음'}function saveHistory(){try{localStorage.setItem('open-home-alerts',JSON.stringify(records))}catch{}}function checkDistance(cm){missingSince=0;if(!armed||!ready)return;if(cm>300){inside=false;updateGuard();return} $('guard').textContent='경보 · 물체 감지';if(inside)return;inside=true;const r={time:new Date().toLocaleString('ko-KR'),cm};records.unshift(r);records=records.slice(0,500);saveHistory();renderHistory();const msg='간단 스마트 1세대 · '+cm+' cm · '+r.time;$('warningText').textContent=msg;$('warning').hidden=false;try{if('Notification' in window&&Notification.permission==='granted')new Notification('OPEN HOME 경보',{body:msg})}catch{}}$('arm').onclick=()=>{armed=!armed;inside=false;missingSince=0;updateGuard();if(armed&&/cm$/.test($('dist').textContent))checkDistance(parseFloat($('dist').textContent));};$('dismiss').onclick=()=>$('warning').hidden=true;$('clear').onclick=()=>{if(confirm('감지 기록을 모두 지울까요?')){records=[];saveHistory();renderHistory()}};$('notify').onclick=async()=>{try{if(!('Notification' in window))throw Error();const p=await Notification.requestPermission();$('notify').textContent=p==='granted'?'컴퓨터 알림 허용됨':'컴퓨터 알림 미허용'}catch{$('notify').textContent='컴퓨터 알림 지원 안 됨'}};renderHistory();
+try{const m=$('model');m.selectedIndex=Number(localStorage.getItem('ohModel'))||0;m.onchange=()=>localStorage.setItem('ohModel',m.selectedIndex)}catch{}
+const prefs=$('prefs');
+$('gear').onclick=()=>{showTab(0);prefs.showModal()};
+$('closeMenu').onclick=()=>prefs.close();
+$('tabs').onclick=e=>{if(e.target.dataset.i!==undefined)showTab(+e.target.dataset.i)};
+function showTab(n){
+ const tabs=[...$('tabs').children];tabs.forEach((b,i)=>b.classList.toggle('active',i===n));
+ const status=ready?'연결됨':'연결 안 됨';
+ const descriptions=[
+ status+' · 9600 baud. USB를 뽑으면 사라지고 다시 꽂으면 나타나는 COM 포트를 선택하세요.',
+ '홈 화면에서 모델과 3m 경보를 설정할 수 있어요.',
+ ready?'동기화가 완료됐어요. 다시 시작하면 경보 모드가 꺼져요.':'아두이노에서 5초 동안 응답을 확인해요.',
+ '아직 기능이 정해지지 않은 메뉴예요.',
+ '블루투스 시리얼 모듈을 윈도우와 먼저 페어링하세요. COM 포트가 생기면 그 포트를 선택하세요. UNO 단독으로는 사용할 수 없어요.'
+ ];
+ const actions=[ready?'연결 해제':'포트 선택','모델 설정 열기',ready?'연결 해제 후 다시 동기화':'동기화 시작','',ready?'기존 연결 해제':'블루투스 COM 포트 선택'];
+ $('panel').innerHTML='<h3>'+tabs[n].textContent+'</h3><p>'+descriptions[n]+'</p>';
+ function action(title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=()=>{prefs.close();fn()};$('panel').append(b)}
+ if(n===1){action(actions[n],()=>$('model').focus());action('경보 설정',()=>$('arm').scrollIntoView({block:'center'}));return}
+ if(n===3)return;
+ action(actions[n],async()=>{if(n===2){if(ready)await release();$('add').click()}else if(ready)await release();else{sync()}})
+}
+</script></html>
